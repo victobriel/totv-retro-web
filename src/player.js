@@ -4,6 +4,7 @@ import { Api, ApiError } from './api.js';
 import { PLATFORMS, isSupported, pickCore } from './cores.js';
 import { setLang, ejsLang, t } from './i18n.js';
 import { createMenu } from './menu.js';
+import { checkContract, SUPPORTED_CONTRACT } from './contract.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -91,6 +92,8 @@ function boot() {
 
 async function init(m) {
   setLang(m.lang);
+  const c = checkContract(m);
+  if (!c.ok) return fatal(t('errContract', { c: String(c.contract), n: SUPPORTED_CONTRACT }));
   if (typeof m.token !== 'string' || !m.token || !Number(m.itemId)) throw new Error('init inválido');
   api = new Api(m.server, m.token, Number(m.itemId));
   status(t('loadingInfo'));

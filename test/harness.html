@@ -18,6 +18,7 @@ addEventListener('message', (e) => {
       type: 'totv-retro:init', server: q.get('server') || location.origin, token: 'scoped-player-token', itemId: Number(item),
       mediaId: q.get('media') ? Number(q.get('media')) : undefined, stateId: q.get('state') ? Number(q.get('state')) : undefined,
       title: q.get('title') || 'Jogo de teste', platform: q.get('platform') || undefined, lang: q.get('lang') || 'pt-BR',
+      ...(q.get('contract') ? { contract: Number(q.get('contract')) } : {}),
     }, location.origin);
   }
 });
