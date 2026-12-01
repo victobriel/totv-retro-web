@@ -167,6 +167,18 @@ await playCase({ label: 'gba', item: 2, core: 'mgba' });
   await page.close();
 }
 
+// contrato de plugin maior que o conhecido: erro padrão, sem chamar a API nem carregar núcleo
+{
+  console.log('\n== contrato maior ==');
+  mock.calls.length = 0;
+  const { page } = await open('item=1&contract=2');
+  const err = await waitFor(async () => (await events(page)).find((e) => e.type === 'totv-retro:error'), 15000);
+  check('contrato 2: totv-retro:error enviado', !!err && /contrato 2/.test(err.message), err && err.message);
+  check('contrato 2: nenhuma chamada à API', mock.calls.length === 0);
+  check('contrato 2: nenhum núcleo carregado', !(await frameOf(page).evaluate(() => !!window.EJS_emulator)));
+  await page.close();
+}
+
 // mensagens de origem/remetente errados são ignoradas
 {
   console.log('\n== segurança do handshake ==');
